@@ -193,6 +193,9 @@ class CompactAddress {
         final address = parseIPv4Address(message, i);
         if (address != null) {
           result.add(address);
+        } else {
+          // Not enough bytes for a complete address, stop parsing
+          break;
         }
       } catch (e) {
         _log.warning('Parse IPv4 error at offset $i:', e);
@@ -297,6 +300,9 @@ class CompactAddress {
         final address = parseIPv6Address(message, i);
         if (address != null) {
           result.add(address);
+        } else {
+          // Not enough bytes for a complete address, stop parsing
+          break;
         }
       } catch (e) {
         _log.warning('Parse IPv6 error at offset $i:', e);

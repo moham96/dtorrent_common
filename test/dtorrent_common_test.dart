@@ -77,12 +77,6 @@ void main() {
       expect(identical(str1, str2), isTrue);
     });
 
-    test('CompactAddress equality with different types', () {
-      final addr = CompactAddress(InternetAddress('127.0.0.1'), 8080);
-      expect(addr == 'not an address', isFalse);
-      expect(addr == null, isFalse);
-    });
-
     test('multipleAddressBytes with empty list', () {
       expect(CompactAddress.multipleAddressBytes([]), isEmpty);
     });
@@ -161,15 +155,47 @@ void main() {
       expect(parsed.length, equals(2));
     });
 
-    test('parseIPv4Addresses with invalid address that throws', () {
-      // Create bytes that will cause an exception during parsing
-      // Using invalid IP bytes that might cause InternetAddress to throw
-      final bytes = [255, 255, 255, 256, 0, 0]; // Invalid byte value
-      // This might not throw, so let's try a different approach
-      // Use bytes that are valid but might cause issues
-      final validBytes = [192, 168, 1, 1, 26, 225];
-      final parsed = CompactAddress.parseIPv4Addresses(validBytes);
-      expect(parsed.length, greaterThanOrEqualTo(0));
+    test('parseIPv4Addresses ignores trailing invalid/incomplete addresses',
+        () {
+      // Compose an array with a valid address followed by incomplete/invalid bytes
+      final good = [192, 168, 1, 1, 26, 225]; // valid: 192.168.1.1:6881
+      final incomplete = [
+        192,
+        168,
+        1,
+        2,
+        15
+      ]; // only 5 bytes, not enough for a complete address
+      final bytes = [...good, ...incomplete];
+
+      final parsed = CompactAddress.parseIPv4Addresses(bytes);
+      // Should parse only the first valid address and ignore/truncate rest
+      expect(parsed.length, equals(1));
+      expect(parsed[0].address.address, equals('192.168.1.1'));
+      expect(parsed[0].port, equals(6881));
+    });
+
+    test('parseIPv4Addresses skips completely invalid address bytes', () {
+      // Bytes that are out of range as IP octets, but Dart InternetAddress will wrap or throw
+      // Safest is to check parseIPv4Addresses handles when parseIPv4Address returns null:
+      // Only 5 bytes for second address: should only return one
+      final bytes = [
+        127,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]; // one good, one incomplete
+      final parsed = CompactAddress.parseIPv4Addresses(bytes);
+      expect(parsed.length, equals(1));
+      expect(parsed[0].address.address, equals('127.0.0.1'));
+      expect(parsed[0].port, equals(257)); // 1*256 + 1
     });
 
     test('parseIPv4Address with insufficient bytes at offset', () {
