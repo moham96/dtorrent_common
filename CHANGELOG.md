@@ -19,3 +19,12 @@
 
 ## 1.0.7
 - the toHexString can work with any iterable
+
+## 1.0.8
+- Enhance CompactAddress functionality and documentation
+- Add comprehensive test coverage for extension methods (IntExtension, IterableExtensions)
+- Add comprehensive test coverage for utility functions (randomBytes, randomInt, transformBufferToHexString)
+- Add tests for CompactAddress IPv6 and edge cases
+- Add CI configuration and coverage reporting
+- Add Dependabot configuration for automated dependency updates
+- Various linting, fixes and cleanup
