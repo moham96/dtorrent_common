@@ -9,7 +9,7 @@ environment:
 
 dev_dependencies:
   test: ^1.14.4
-  lints: ^2.0.1
+  lints: ">=2.0.1 <7.0.0"
   coverage: ^1.15.0
 dependencies:
   logging: ^1.2.0
